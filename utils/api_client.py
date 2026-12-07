@@ -1,11 +1,18 @@
 
 import os
 import requests
+import streamlit as st
 
-API_BASE_URL = os.getenv(
-    "DATALAB_API_URL",
-    "http://127.0.0.1:8000"
-)
+API_BASE_URL = os.getenv("DATALAB_API_URL")
+
+if not API_BASE_URL:
+    try:
+        API_BASE_URL = st.secrets["DATALAB_API_URL"]
+    except Exception:
+        API_BASE_URL = "http://127.0.0.1:8000"
+
+API_BASE_URL = API_BASE_URL.rstrip("/")
+
 
 def api_request(method, endpoint, **kwargs):
     url = f"{API_BASE_URL}{endpoint}"
@@ -26,8 +33,6 @@ def api_request(method, endpoint, **kwargs):
 
 
 def log_activity(action, details=None):
-    import streamlit as st
-
     token = st.session_state.get("access_token")
 
     if not token:
