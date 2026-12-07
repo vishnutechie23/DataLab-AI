@@ -8,6 +8,8 @@ scipy
 openpyxl
 reportlab
 requests
+fastapi
+uvicorn
 
 # Streamlit – Web application
 # Pandas, NumPy – Data processing
