@@ -1,0 +1,21 @@
+pages – Application pages
+
+
+
+modules – Reusable Python functionality
+
+
+
+utils – Helper functions and configuration
+
+
+
+assets – Images and CSS
+
+
+
+data – Sample and processed datasets
+
+
+
+reports – Generated reports

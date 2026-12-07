@@ -1,0 +1,41 @@
+# Virtual Environment
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+
+# Uploaded and Processed Data
+data/
+!data/sample/
+!data/processed/
+
+# Environment Variables and Secrets
+.env
+.streamlit/secrets.toml
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Generated Reports
+reports/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Backend secrets
+backend/.env
+**/.env
+**/secrets.toml
+
+# Local database and temporary files
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+
+# IDE
+.vscode/
