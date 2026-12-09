@@ -2,6 +2,10 @@
 import streamlit as st
 
 from utils.config import APP_NAME, APP_TAGLINE, APP_ICON
+from utils.Style import apply_custom_css
+
+
+# ---------------- PAGE CONFIGURATION ----------------
 
 st.set_page_config(
     page_title=APP_NAME,
@@ -10,143 +14,132 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Global CSS
-st.markdown("""
-<style>
 
-/* Main Background */
-.stApp {
-    background-color: #101D32;
-    color: #FFFFFF;
-}
+# ---------------- GLOBAL STYLING ----------------
 
-/* Main Content */
-.block-container {
-    padding-top: 2rem;
-    padding-bottom: 2rem;
-}
-
-/* Headings */
-h1, h2, h3 {
-    color: #FFFFFF !important;
-    font-weight: 700 !important;
-}
-
-/* Paragraphs */
-p, label, .stMarkdown {
-    color: #D5DEEA;
-}
-
-/* Sidebar */
-[data-testid="stSidebar"] {
-    background-color: #16243B;
-    border-right: 1px solid #293B59;
-}
-
-/* Sidebar Text */
-[data-testid="stSidebar"] * {
-    color: #E5ECF5;
-}
-
-/* Metric Cards */
-[data-testid="stMetric"] {
-    background-color: #1A2B45;
-    border: 1px solid #304766;
-    padding: 18px;
-    border-radius: 12px;
-}
-
-/* Metric Values */
-[data-testid="stMetricValue"] {
-    color: #00C9DB;
-}
-
-/* Buttons */
-.stButton > button {
-    background-color: #6C63FF;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 0.5rem 1rem;
-    font-weight: 600;
-}
-
-.stButton > button:hover {
-    background-color: #554CE6;
-    color: white;
-    border: none;
-}
-
-/* Dataframes */
-[data-testid="stDataFrame"] {
-    border: 1px solid #304766;
-    border-radius: 10px;
-}
-
-/* Dividers */
-hr {
-    border-color: #304766;
-}
+apply_custom_css()
 
 
-/* Streamlit Header */
-header[data-testid="stHeader"] {
-    background: transparent;
-}
-
-/* Sidebar Navigation */
-[data-testid="stSidebarNav"] a[aria-current="page"] {
-    background-color: #6C63FF !important;
-    color: #FFFFFF !important;
-    border-radius: 8px;
-}
-
-/* Sidebar Hover */
-[data-testid="stSidebarNav"] a:hover {
-    background-color: #243957 !important;
-    color: #00C9DB !important;
-    border-radius: 8px;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-
-# Home Page
-st.title("📊 DataLab AI")
-
-st.subheader(APP_TAGLINE)
+# ---------------- HERO SECTION ----------------
 
 st.markdown(
-    "An intelligent workspace to upload, clean, analyze, "
-    "and visualize your datasets."
+    """
+<div class="hero-card">
+<div class="hero-label">AI-POWERED ANALYTICS PLATFORM</div>
+<div class="hero-title">Welcome to DataLab AI</div>
+<div class="hero-description">
+Your intelligent workspace for transforming raw data
+into meaningful insights. Upload datasets, improve data
+quality, explore patterns and create powerful visualizations
+in one place.
+</div>
+</div>
+""",
+    unsafe_allow_html=True
 )
 
-st.divider()
+
+# ---------------- PLATFORM FEATURES ----------------
+
+st.markdown(
+    """
+<div class="section-label">PLATFORM CAPABILITIES</div>
+<h2 style="margin-top:0;">Everything you need to analyze data</h2>
+""",
+    unsafe_allow_html=True
+)
 
 col1, col2, col3 = st.columns(3)
 
-with col1:
-    st.markdown("### 📂 Upload")
-    st.write("Import your CSV and Excel datasets.")
+features = [
+    (
+        "📂",
+        "Upload Data",
+        "Import CSV and Excel datasets with validation and detailed dataset information."
+    ),
+    (
+        "🧹",
+        "Data Cleaning",
+        "Handle missing values, duplicates, outliers and improve overall data quality."
+    ),
+    (
+        "🔍",
+        "Explore & Analyze",
+        "Discover patterns, statistical summaries and meaningful insights from your data."
+    )
+]
 
-with col2:
-    st.markdown("### 🔍 Analyze")
-    st.write("Explore data quality, statistics and insights.")
+for column, feature in zip(
+    [col1, col2, col3],
+    features
+):
+    icon, title, description = feature
 
-with col3:
-    st.markdown("### 📈 Visualize")
-    st.write("Create interactive charts and reports.")
+    with column:
+        st.markdown(
+            f"""
+<div class="feature-card">
+<div class="feature-icon">{icon}</div>
+<div class="feature-title">{title}</div>
+<div class="feature-description">{description}</div>
+</div>
+""",
+            unsafe_allow_html=True
+        )
 
-st.divider()
 
-st.info(
-    "Get started by selecting Upload Data from the sidebar."
+st.write("")
+
+
+# ---------------- WORKFLOW ----------------
+
+st.markdown(
+    """
+<div class="section-label">YOUR WORKFLOW</div>
+<h2 style="margin-top:0;">From raw data to insights</h2>
+""",
+    unsafe_allow_html=True
 )
 
-# Samjho hum kya kar rahe hain:
-# - import streamlit as st – Streamlit library import kar rahe hain.
-# - st.set_page_config() – Browser tab aur page layout configure karta hai.
-# - st.title() – Main heading display karta hai.
-# - st.subheader() – Secondary heading display karta hai.
-# - st.write() – Text display karta hai.
+workflow = [
+    ("01", "Upload", "Import your dataset."),
+    ("02", "Clean", "Improve data quality."),
+    ("03", "Analyze", "Explore patterns and insights."),
+    ("04", "Visualize", "Create charts and reports.")
+]
+
+columns = st.columns(4)
+
+for column, item in zip(columns, workflow):
+
+    number, title, description = item
+
+    with column:
+        st.markdown(
+            f"""
+<div class="workflow-card">
+<div class="workflow-number">STEP {number}</div>
+<div class="workflow-title">{title}</div>
+<div class="workflow-description">{description}</div>
+</div>
+""",
+            unsafe_allow_html=True
+        )
+
+
+# ---------------- FOOTER ----------------
+
+st.write("")
+st.divider()
+
+st.markdown(
+    f"""
+<div style="text-align:center;padding:12px 0;">
+<span style="color:#D6A84F;font-weight:700;">{APP_NAME}</span>
+<span style="color:#8293A9;">
+| Intelligent Data Analytics
+</span>
+</div>
+""",
+    unsafe_allow_html=True
+)

@@ -13,12 +13,15 @@ from sqlalchemy import text
 from app.database import get_db
 from app.routers.users import get_current_user
 
+
 router = APIRouter(
     prefix="/uploads",
     tags=["Dataset Upload"]
 )
 
 ALLOWED_EXTENSIONS = {".csv", ".xlsx", ".xls"}
+MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
+CHUNK_SIZE = 1024 * 1024  # 1 MB
 
 
 @router.post("/")
@@ -31,6 +34,7 @@ def upload_dataset(
     filename = Path(file.filename or "").name
     extension = Path(filename).suffix.lower()
 
+    # File validation
     if not filename or extension not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
@@ -40,7 +44,7 @@ def upload_dataset(
     temp_path = None
 
     try:
-        # Save upload temporarily
+        # Save uploaded file temporarily with size validation
         with tempfile.NamedTemporaryFile(
             delete=False,
             suffix=extension
@@ -50,25 +54,65 @@ def upload_dataset(
             file_size = 0
 
             while True:
-                chunk = file.file.read(1024 * 1024)
+                chunk = file.file.read(CHUNK_SIZE)
 
                 if not chunk:
                     break
 
                 file_size += len(chunk)
+
+                if file_size > MAX_FILE_SIZE:
+                    raise HTTPException(
+                        status_code=413,
+                        detail="File size exceeds the 25 MB upload limit."
+                    )
+
                 temp_file.write(chunk)
 
+        # Empty file validation
         if file_size == 0:
             raise HTTPException(
                 status_code=400,
                 detail="Uploaded file is empty."
             )
 
-        # Read dataset for metadata
-        if extension == ".csv":
-            df = pd.read_csv(temp_path)
-        else:
-            df = pd.read_excel(temp_path)
+        # Read dataset
+        try:
+            if extension == ".csv":
+                df = pd.read_csv(temp_path)
+            else:
+                df = pd.read_excel(temp_path)
+
+        except pd.errors.EmptyDataError:
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded file contains no data."
+            )
+
+        except pd.errors.ParserError:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid CSV structure. Please check your file."
+            )
+
+        except UnicodeDecodeError:
+            raise HTTPException(
+                status_code=400,
+                detail="Unable to read CSV encoding. Please use UTF-8 encoding."
+            )
+
+        except Exception:
+            raise HTTPException(
+                status_code=400,
+                detail="Unable to read the file. Please check the file format."
+            )
+
+        # Dataset validation
+        if df.empty or len(df.columns) == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded dataset contains no data."
+            )
 
         row_count = int(df.shape[0])
         column_count = int(df.shape[1])
@@ -161,7 +205,40 @@ def upload_dataset(
         )
 
     finally:
+        # Remove temporary file
         if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)
 
         file.file.close()
+
+
+@router.get("/history")
+def get_upload_history(
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    uploads = db.execute(
+        text("""
+            SELECT
+                id,
+                filename,
+                file_extension,
+                file_size_bytes,
+                row_count,
+                column_count,
+                uploaded_at,
+                status
+            FROM dataset_uploads
+            WHERE user_id = :user_id
+            ORDER BY uploaded_at DESC
+        """),
+        {
+            "user_id": current_user["id"]
+        }
+    ).mappings().all()
+
+    return {
+        "total_datasets": len(uploads),
+        "uploads": [dict(upload) for upload in uploads]
+    }

@@ -53,8 +53,9 @@ def database_check():
             "status": "connected"
         }
 
-    except Exception:
-        return {
-            "message": "Database connection failed.",
-            "status": "disconnected"
-        }
+    except Exception as e:
+            print("DATABASE ERROR:", repr(e))
+            return {
+                "message": "Database connection failed.",
+                "status": "disconnected"
+            }

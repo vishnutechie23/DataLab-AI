@@ -76,3 +76,31 @@ def log_activity(
             status_code=500,
             detail="Unable to log activity."
         )
+
+
+
+@router.get("/history")
+def get_activity_history(
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    logs = db.execute(
+        text("""
+            SELECT
+                id,
+                action,
+                details,
+                status,
+                created_at
+            FROM activity_logs
+            WHERE user_id = :user_id
+            ORDER BY created_at DESC
+            LIMIT 10
+        """),
+        {"user_id": current_user["id"]}
+    ).mappings().all()
+
+    return {
+        "total_activities": len(logs),
+        "activities": [dict(log) for log in logs]
+    }
